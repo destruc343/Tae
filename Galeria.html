@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería – SafeWalk GDL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --negro: #0a0a0a;
+  --verde: #00e676;
+  --verde-oscuro: #00c853;
+  --gris: #f2f2f2;
+  --texto: #1a1a1a;
+  --blanco: #ffffff;
+}
+
+body {
+  background-color: var(--gris);
+  font-family: 'Syne', sans-serif;
+  margin: 0;
+  color: var(--texto);
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  background-color: rgba(0,0,0,0.95);
+  backdrop-filter: blur(10px);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  box-shadow: 0 2px 12px rgba(0,230,118,.2);
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--verde);
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 8px; }
+
+.nav-links a {
+  color: white;
+  padding: 6px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-links a:hover { background: rgba(0,230,118,.15); color: var(--verde); }
+.nav-links a.active { color: var(--verde); background: rgba(0,230,118,.1); }
+
+.hamburguesa {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+
+.hamburguesa span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.hamburguesa.abierto span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburguesa.abierto span:nth-child(2) { opacity: 0; }
+.hamburguesa.abierto span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-movil {
+  display: none;
+  flex-direction: column;
+  background: rgba(0,0,0,0.98);
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  padding: 12px 20px 20px;
+  border-top: 1px solid #222;
+}
+
+.nav-movil.visible { display: flex; }
+
+.nav-movil a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px 0;
+  border-bottom: 1px solid #1a1a1a;
+  transition: color 0.2s;
+}
+
+.nav-movil a:hover, .nav-movil a.active { color: var(--verde); }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--negro);
+  color: white;
+  padding: 60px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 70% 50%, rgba(0,230,118,.1) 0%, transparent 60%);
+}
+
+.page-header h1 { font-size: 2.4rem; font-weight: 800; position: relative; }
+.page-header h1 span { color: var(--verde); }
+.page-header p { color: #777; margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 0.88rem; position: relative; }
+
+/* ── FILTROS ── */
+.filtros {
+  padding: 32px 20px 0;
+  text-align: center;
+}
+
+.filtro-btn {
+  background: var(--blanco);
+  border: 2px solid #e0e0e0;
+  border-radius: 20px;
+  padding: 7px 18px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.filtro-btn:hover, .filtro-btn.activo {
+  background: var(--negro);
+  border-color: var(--verde);
+  color: var(--verde);
+}
+
+/* ── GALERÍA GRID ── */
+.galeria-section { padding: 36px 20px 60px; }
+
+.container { max-width: 1100px; margin: auto; }
+
+/* Grid generado por JS */
+#galeria-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+/* Cada card de galería */
+.gal-card {
+  background: var(--blanco);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0,0,0,.08);
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+  /* scroll reveal */
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+.gal-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gal-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 16px 38px rgba(0,0,0,.14);
+}
+
+/* Área de imagen (SVG placeholder) */
+.gal-img {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 4.5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Overlay al hover — aparece suavemente */
+.gal-img::after {
+  content: '🔍 Ver detalle';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,230,118,.85);
+  color: var(--negro);
+  font-family: 'Syne', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.gal-card:hover .gal-img::after { opacity: 1; }
+
+/* Fondos de las cards */
+.bg1 { background: linear-gradient(135deg, #0a1628, #1a3a1a); }
+.bg2 { background: linear-gradient(135deg, #1a1a0a, #2a2a00); }
+.bg3 { background: linear-gradient(135deg, #0a1a2a, #001a3a); }
+.bg4 { background: linear-gradient(135deg, #1a0a0a, #2a1010); }
+.bg5 { background: linear-gradient(135deg, #0a1a18, #002a22); }
+.bg6 { background: linear-gradient(135deg, #1a0a1a, #2a002a); }
+.bg7 { background: linear-gradient(135deg, #0a0a1a, #00002a); }
+.bg8 { background: linear-gradient(135deg, #1a1000, #2a1800); }
+
+.gal-info { padding: 16px 18px 20px; }
+.gal-info h4 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.gal-info p  { font-size: 0.83rem; color: #666; line-height: 1.5; font-family: 'Space Mono', monospace; }
+
+.gal-tag {
+  display: inline-block;
+  background: var(--negro);
+  color: var(--verde);
+  font-size: 0.7rem;
+  font-family: 'Space Mono', monospace;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-top: 10px;
+}
+
+/* ── MODAL ── */
+#modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+#modal.abierto { display: flex; animation: fadeIn 0.25s ease; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-caja {
+  background: var(--blanco);
+  border-radius: 20px;
+  max-width: 520px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  animation: scaleIn 0.3s ease;
+}
+
+@keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.modal-img {
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 6rem;
+}
+
+.modal-body { padding: 24px 28px; }
+
+.modal-body h3 { font-size: 1.3rem; font-weight: 800; margin-bottom: 8px; }
+.modal-body p  { color: #555; line-height: 1.7; font-family: 'Space Mono', monospace; font-size: 0.88rem; }
+
+.modal-tag {
+  display: inline-block;
+  background: var(--negro);
+  color: var(--verde);
+  font-size: 0.72rem;
+  font-family: 'Space Mono', monospace;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-top: 12px;
+}
+
+.modal-cerrar {
+  display: block;
+  width: calc(100% - 56px);
+  margin: 0 28px 24px;
+  background: var(--negro);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.modal-cerrar:hover { background: #333; }
+
+/* ── TOAST ── */
+#toast-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--negro);
+  color: white;
+  border: 1px solid var(--verde);
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  animation: toastIn 0.35s ease, toastOut 0.35s 2.5s ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn  { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:translateY(0) } }
+@keyframes toastOut { from { opacity:1 } to { opacity:0 } }
+
+/* ── BOTÓN FLOTANTE ── */
+#btn-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 46px;
+  height: 46px;
+  background: var(--verde);
+  color: var(--negro);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0,230,118,.4);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 400;
+}
+
+#btn-top.visible { opacity: 1; transform: scale(1); }
+#btn-top:hover   { background: var(--verde-oscuro); }
+
+footer {
+  background: #000;
+  color: #444;
+  text-align: center;
+  padding: 28px 20px;
+  font-size: 0.82rem;
+  font-family: 'Space Mono', monospace;
+  border-top: 1px solid #111;
+}
+
+footer span { color: var(--verde); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .nav-links  { display: none; }
+  .hamburguesa { display: flex; }
+  #galeria-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  #galeria-grid { grid-template-columns: 1fr; }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">🛡️ SafeWalk GDL</a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="info.html">Información</a>
+        <a href="galeria.html" class="active">Galería</a>
+        <a href="contacto.html">Contacto</a>
+      </div>
+      <button class="hamburguesa" id="hambBtn" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav-movil" id="navMovil">
+      <a href="index.html">Inicio</a>
+      <a href="info.html">Información</a>
+      <a href="galeria.html" class="active">Galería</a>
+      <a href="contacto.html">Contacto</a>
+    </div>
+  </nav>
+
+  <!-- ── HEADER ── -->
+
+  <div class="page-header">
+    <h1>Galería del <span>Proyecto</span></h1>
+    <p>// pantallas, mapas y momentos del desarrollo de SafeWalk GDL</p>
+  </div>
+
+  <!-- ── FILTROS ── -->
+
+  <div class="filtros">
+    <button class="filtro-btn activo" data-filtro="todos">Todos</button>
+    <button class="filtro-btn" data-filtro="MAPA">Mapa</button>
+    <button class="filtro-btn" data-filtro="UI">UI</button>
+    <button class="filtro-btn" data-filtro="DATOS">Datos</button>
+    <button class="filtro-btn" data-filtro="PROYECTO">Proyecto</button>
+  </div>
+
+  <!-- ── GALERÍA ── -->
+
+  <section class="galeria-section">
+    <div class="container">
+      <!-- JS genera las cards aquí -->
+      <div id="galeria-grid"></div>
+    </div>
+  </section>
+
+  <!-- ── MODAL ── -->
+
+  <div id="modal">
+    <div class="modal-caja">
+      <div class="modal-img" id="modal-img"></div>
+      <div class="modal-body">
+        <h3 id="modal-titulo"></h3>
+        <p id="modal-desc"></p>
+        <span class="modal-tag" id="modal-tag"></span>
+      </div>
+      <button class="modal-cerrar" id="modal-cerrar">Cerrar ✕</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>© 2026 <span>SafeWalk GDL</span> – Proyecto escolar | Preparatoria No. 4 UdeG</p>
+  </footer>
+
+  <div id="toast-container"></div>
+  <button id="btn-top" title="Volver arriba">↑</button>
+
+  <script>
+    /* ── MENÚ HAMBURGUESA ── */
+    const hambBtn  = document.getElementById('hambBtn');
+    const navMovil = document.getElementById('navMovil');
+    hambBtn.addEventListener('click', () => {
+      hambBtn.classList.toggle('abierto');
+      navMovil.classList.toggle('visible');
+    });
+
+    /* ── TOAST ── */
+    function mostrarToast(msg) {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    /* ── GALERÍA DINÁMICA DESDE ARRAY ────────────────────────────────── */
+    // Todo el contenido de la galería vive aquí — JS lo convierte en cards
+    const imagenes = [
+      { emoji: '📍', bg: 'bg1', titulo: 'Pin de incidente',     desc: 'Cada reporte ciudadano genera un marcador en el mapa con categoría y descripción del riesgo.', tag: 'MAPA'     },
+      { emoji: '🗺️', bg: 'bg3', titulo: 'Mapa de rutas',        desc: 'Vista principal del mapa interactivo con Leaflet y OpenStreetMap mostrando zonas de la ciudad.', tag: 'MAPA'     },
+      { emoji: '📊', bg: 'bg5', titulo: 'Dashboard',            desc: 'Panel de estadísticas por zona y tipo de incidente para visualizar tendencias en el AMG.', tag: 'DATOS'    },
+      { emoji: '🔔', bg: 'bg2', titulo: 'Sistema de alertas',   desc: 'Notificaciones push que avisan al usuario cuando se reporta un incidente en su zona habitual.', tag: 'UI'       },
+      { emoji: '📱', bg: 'bg4', titulo: 'Pantalla principal',   desc: 'Vista home de la app con el mapa al frente y accesos rápidos a funciones principales.', tag: 'UI'       },
+      { emoji: '👤', bg: 'bg6', titulo: 'Perfil de usuario',    desc: 'Historial de reportes enviados, nivel de contribución y configuración de notificaciones.', tag: 'UI'       },
+      { emoji: '🏆', bg: 'bg7', titulo: 'Reto STEAM 2026',      desc: 'SafeWalk GDL fue desarrollado como propuesta para el Reto STEAM Jalisco 2026.', tag: 'PROYECTO' },
+      { emoji: '🚶', bg: 'bg8', titulo: 'Ruta segura activa',   desc: 'Navegación paso a paso por la ruta con menor índice de riesgo calculada en tiempo real.', tag: 'MAPA'     },
+    ];
+
+    const grid = document.getElementById('galeria-grid');
+    let todasLasCards = []; // guardamos referencias para el filtro
+
+    // Creamos una card por cada elemento del array
+    imagenes.forEach((img, i) => {
+      const card = document.createElement('div');
+      card.className = 'gal-card';
+      card.dataset.tag = img.tag; // guardamos la categoría como atributo de datos
+      card.innerHTML = `
+        <div class="gal-img ${img.bg}">${img.emoji}</div>
+        <div class="gal-info">
+          <h4>${img.titulo}</h4>
+          <p>${img.desc}</p>
+          <span class="gal-tag">${img.tag}</span>
+        </div>
+      `;
+
+      // Delay escalonado para que las cards entren una por una
+      card.style.transitionDelay = `${i * 0.07}s`;
+      card.style.transition = 'opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s';
+
+      // Click abre el modal con los datos de esta imagen
+      card.addEventListener('click', () => abrirModal(img));
+
+      grid.appendChild(card);
+      todasLasCards.push(card);
+    });
+
+    /* ── SCROLL REVEAL ── */
+    const observer = new IntersectionObserver((entradas) => {
+      entradas.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    todasLasCards.forEach(c => observer.observe(c));
+
+    /* ── FILTROS ────────────────────────────────────────────────────── */
+    document.querySelectorAll('.filtro-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Quitamos el activo de todos y lo ponemos solo en el clickeado
+        document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+        btn.classList.add('activo');
+
+        const filtro = btn.dataset.filtro;
+
+        // Mostramos u ocultamos cards según el filtro seleccionado
+        todasLasCards.forEach(card => {
+          const coincide = filtro === 'todos' || card.dataset.tag === filtro;
+          card.style.display = coincide ? '' : 'none';
+        });
+
+        mostrarToast(`🔍 Filtro: ${filtro === 'todos' ? 'Todos' : filtro}`);
+      });
+    });
+
+    /* ── MODAL ──────────────────────────────────────────────────────── */
+    const modal       = document.getElementById('modal');
+    const modalImg    = document.getElementById('modal-img');
+    const modalTitulo = document.getElementById('modal-titulo');
+    const modalDesc   = document.getElementById('modal-desc');
+    const modalTag    = document.getElementById('modal-tag');
+
+    // Abre el modal llenándolo con los datos de la card clickeada
+    function abrirModal(img) {
+      modalImg.className    = `modal-img ${img.bg}`;
+      modalImg.textContent  = img.emoji;
+      modalTitulo.textContent = img.titulo;
+      modalDesc.textContent   = img.desc;
+      modalTag.textContent    = img.tag;
+      modal.classList.add('abierto');
+      document.body.style.overflow = 'hidden'; // evita scroll mientras el modal está abierto
+    }
+
+    // Cierra el modal
+    function cerrarModal() {
+      modal.classList.remove('abierto');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('modal-cerrar').addEventListener('click', cerrarModal);
+
+    // También cierra si hace clic fuera de la caja
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) cerrarModal();
+    });
+
+    // Cierre con tecla Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarModal();
+    });
+
+    /* ── LOCALSTORAGE — última visita a galería ── */
+    const ahora = new Date().toLocaleString('es-MX');
+    localStorage.setItem('sw_galeria_ultima', ahora);
+    setTimeout(() => mostrarToast('🖼️ Galería cargada — haz clic en una imagen'), 800);
+
+    /* ── BOTÓN FLOTANTE ── */
+    const btnTop = document.getElementById('btn-top');
+    window.addEventListener('scroll', () => {
+      btnTop.classList.toggle('visible', window.scrollY > 200);
+    });
+    btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+
+</body>
+</html>

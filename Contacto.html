@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contacto – SafeWalk GDL</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --negro: #0a0a0a;
+  --verde: #00e676;
+  --verde-oscuro: #00c853;
+  --gris: #f2f2f2;
+  --texto: #1a1a1a;
+  --blanco: #ffffff;
+}
+
+body {
+  background-color: var(--gris);
+  font-family: 'Syne', sans-serif;
+  margin: 0;
+  color: var(--texto);
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  background-color: rgba(0,0,0,0.95);
+  backdrop-filter: blur(10px);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  box-shadow: 0 2px 12px rgba(0,230,118,.2);
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--verde);
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.nav-links { display: flex; gap: 8px; }
+
+.nav-links a {
+  color: white;
+  padding: 6px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-links a:hover { background: rgba(0,230,118,.15); color: var(--verde); }
+.nav-links a.active { color: var(--verde); background: rgba(0,230,118,.1); }
+
+.hamburguesa {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+
+.hamburguesa span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.hamburguesa.abierto span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburguesa.abierto span:nth-child(2) { opacity: 0; }
+.hamburguesa.abierto span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-movil {
+  display: none;
+  flex-direction: column;
+  background: rgba(0,0,0,0.98);
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  padding: 12px 20px 20px;
+  border-top: 1px solid #222;
+}
+
+.nav-movil.visible { display: flex; }
+
+.nav-movil a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px 0;
+  border-bottom: 1px solid #1a1a1a;
+  transition: color 0.2s;
+}
+
+.nav-movil a:hover, .nav-movil a.active { color: var(--verde); }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--negro);
+  color: white;
+  padding: 60px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 80%, rgba(0,230,118,.1) 0%, transparent 60%);
+}
+
+.page-header h1 { font-size: 2.4rem; font-weight: 800; position: relative; }
+.page-header h1 span { color: var(--verde); }
+.page-header p { color: #777; margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 0.88rem; position: relative; }
+
+/* ── LAYOUT CONTACTO ── */
+.contacto-section { padding: 60px 20px 80px; }
+
+.container { max-width: 1000px; margin: auto; }
+
+.contacto-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* ── INFO LATERAL ── */
+.contacto-info h2 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin-bottom: 16px;
+  padding-left: 14px;
+  border-left: 5px solid var(--verde);
+}
+
+.contacto-info > p {
+  color: #555;
+  line-height: 1.8;
+  font-size: 0.88rem;
+  font-family: 'Space Mono', monospace;
+  margin-bottom: 28px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 16px;
+  background: var(--blanco);
+  padding: 16px 18px;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+  /* scroll reveal */
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.info-item.visible {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.2s;
+}
+
+.info-item:hover { transform: translateX(4px); box-shadow: 0 4px 18px rgba(0,0,0,.1); }
+
+.info-item .ico { font-size: 1.5rem; flex-shrink: 0; }
+.info-item h4   { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+.info-item p    { font-size: 0.82rem; color: #666; margin: 0; font-family: 'Space Mono', monospace; }
+
+/* ── FORMULARIO ── */
+.form-card {
+  background: var(--blanco);
+  border-radius: 18px;
+  padding: 36px 32px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.1);
+  border-top: 5px solid var(--verde);
+}
+
+.form-card h3 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  margin-bottom: 26px;
+}
+
+.form-group { margin-bottom: 18px; }
+
+.form-group label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 7px;
+  color: var(--texto);
+}
+
+.form-group label .req { color: #e53935; margin-left: 2px; }
+
+/* Inputs con width 100% — ya dentro del form-card, no necesitamos 80% */
+input, textarea, select {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 9px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  color: var(--texto);
+  background: #fafafa;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--verde);
+  box-shadow: 0 0 0 3px rgba(0,230,118,.15);
+  background: white;
+}
+
+/* Borde rojo cuando el campo es inválido y ya fue tocado */
+input:invalid:not(:placeholder-shown) {
+  border-color: #e53935;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+select { cursor: pointer; }
+
+/* Contador de caracteres */
+.char-count {
+  font-size: 0.75rem;
+  color: #aaa;
+  text-align: right;
+  margin-top: 4px;
+  font-family: 'Space Mono', monospace;
+}
+
+.char-count.limite { color: #e53935; }
+
+/* Botón enviar */
+.btn-enviar {
+  width: 100%;
+  background: var(--negro);
+  color: white;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-enviar:hover {
+  background: var(--verde);
+  color: var(--negro);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,230,118,.3);
+}
+
+/* Indicador de carga dentro del botón */
+.btn-enviar.cargando { opacity: 0.7; cursor: not-allowed; }
+
+/* ── HISTORIAL DE MENSAJES ── */
+.historial-section {
+  margin-top: 40px;
+  padding: 28px;
+  background: var(--blanco);
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,.07);
+}
+
+.historial-section h4 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-left: 12px;
+  border-left: 4px solid var(--verde);
+}
+
+.historial-lista { list-style: none; }
+
+.historial-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+  font-size: 0.84rem;
+}
+
+.historial-item:last-child { border-bottom: none; }
+
+.historial-ico { font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
+
+.historial-info strong { display: block; font-size: 0.88rem; color: var(--negro); }
+.historial-info span   { color: #aaa; font-family: 'Space Mono', monospace; font-size: 0.78rem; }
+
+.historial-vacío {
+  text-align: center;
+  color: #bbb;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  padding: 20px 0;
+}
+
+.btn-limpiar {
+  background: none;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: #888;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-limpiar:hover { border-color: #e53935; color: #e53935; }
+
+/* ── TOASTS ── */
+#toast-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  border-radius: 10px;
+  padding: 13px 24px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  animation: toastIn 0.35s ease, toastOut 0.35s 2.5s ease forwards;
+  white-space: nowrap;
+}
+
+.toast.ok    { background: #1b4332; color: var(--verde); border: 1px solid var(--verde); }
+.toast.error { background: #4a0e0e; color: #ff6b6b; border: 1px solid #ff6b6b; }
+.toast.info  { background: var(--negro); color: white; border: 1px solid #333; }
+
+@keyframes toastIn  { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:translateY(0) } }
+@keyframes toastOut { from { opacity:1 } to { opacity:0 } }
+
+/* ── BOTÓN FLOTANTE ── */
+#btn-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 46px;
+  height: 46px;
+  background: var(--verde);
+  color: var(--negro);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0,230,118,.4);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 400;
+}
+
+#btn-top.visible { opacity: 1; transform: scale(1); }
+#btn-top:hover   { background: var(--verde-oscuro); }
+
+footer {
+  background: #000;
+  color: #444;
+  text-align: center;
+  padding: 28px 20px;
+  font-size: 0.82rem;
+  font-family: 'Space Mono', monospace;
+  border-top: 1px solid #111;
+}
+
+footer span { color: var(--verde); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .nav-links     { display: none; }
+  .hamburguesa   { display: flex; }
+  .contacto-grid { grid-template-columns: 1fr; }
+  .form-card     { padding: 24px 20px; }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">🛡️ SafeWalk GDL</a>
+      <div class="nav-links">
+        <a href="index.html">Inicio</a>
+        <a href="info.html">Información</a>
+        <a href="galeria.html">Galería</a>
+        <a href="contacto.html" class="active">Contacto</a>
+      </div>
+      <button class="hamburguesa" id="hambBtn" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="nav-movil" id="navMovil">
+      <a href="index.html">Inicio</a>
+      <a href="info.html">Información</a>
+      <a href="galeria.html">Galería</a>
+      <a href="contacto.html" class="active">Contacto</a>
+    </div>
+  </nav>
+
+  <!-- ── HEADER ── -->
+
+  <div class="page-header">
+    <h1>Contáctanos <span>aquí</span></h1>
+    <p>// ¿tienes preguntas, ideas o quieres colaborar con SafeWalk GDL?</p>
+  </div>
+
+  <!-- ── SECCIÓN CONTACTO ── -->
+
+  <section class="contacto-section">
+    <div class="container">
+      <div class="contacto-grid">
+
+    <!-- INFO LATERAL -->
+    <div class="contacto-info">
+      <h2>Información de contacto</h2>
+      <p>Estamos abiertos a retroalimentación, alianzas y sugerencias que ayuden a mejorar la seguridad peatonal.</p>
+
+      <div class="info-item">
+        <div class="ico">🏫</div>
+        <div>
+          <h4>Institución</h4>
+          <p>Preparatoria No. 4 – Universidad de Guadalajara</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="ico">🏆</div>
+        <div>
+          <h4>Competencia</h4>
+          <p>Reto STEAM Jalisco 2026 – Tecnología e Innovación</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="ico">📍</div>
+        <div>
+          <h4>Ciudad</h4>
+          <p>Guadalajara, Jalisco, México</p>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="ico">📱</div>
+        <div>
+          <h4>Plataforma</h4>
+          <p>App móvil (Android / iOS) – en desarrollo</p>
+        </div>
+      </div>
+
+      <!-- Historial de mensajes enviados (LocalStorage) -->
+      <div class="historial-section">
+        <h4>📬 Mensajes enviados</h4>
+        <ul class="historial-lista" id="historial-lista"></ul>
+        <button class="btn-limpiar" id="btn-limpiar">🗑 Limpiar historial</button>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div class="form-card">
+      <h3>✉️ Envíanos un mensaje</h3>
+
+      <div class="form-group">
+        <label for="nombre">Nombre completo <span class="req">*</span></label>
+        <input type="text" id="nombre" placeholder="Escribe tu nombre" required>
+      </div>
+
+      <div class="form-group">
+        <label for="correo">Correo electrónico <span class="req">*</span></label>
+        <input type="email" id="correo" placeholder="tu@correo.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="asunto">Asunto <span class="req">*</span></label>
+        <select id="asunto" required>
+          <option value="" disabled selected>-- Selecciona un asunto --</option>
+          <option value="colaboracion">Colaboración o alianza</option>
+          <option value="retroalimentacion">Retroalimentación del proyecto</option>
+          <option value="reporte">Reportar una zona de riesgo</option>
+          <option value="prensa">Prensa o medios</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="mensaje">Mensaje <span class="req">*</span></label>
+        <textarea id="mensaje" placeholder="Escribe aquí tu mensaje..." required maxlength="500"></textarea>
+        <!-- Contador de caracteres actualizado por JS -->
+        <div class="char-count" id="char-count">0 / 500</div>
+      </div>
+
+      <button class="btn-enviar" id="btn-enviar" type="button">
+        Enviar mensaje →
+      </button>
+    </div>
+
+  </div>
+</div>
+
+  </section>
+
+  <footer>
+    <p>© 2026 <span>SafeWalk GDL</span> – Proyecto escolar | Preparatoria No. 4 UdeG</p>
+  </footer>
+
+  <div id="toast-container"></div>
+  <button id="btn-top" title="Volver arriba">↑</button>
+
+  <script>
+    /* ── MENÚ HAMBURGUESA ── */
+    const hambBtn  = document.getElementById('hambBtn');
+    const navMovil = document.getElementById('navMovil');
+    hambBtn.addEventListener('click', () => {
+      hambBtn.classList.toggle('abierto');
+      navMovil.classList.toggle('visible');
+    });
+
+    /* ── TOAST (con tipos: ok / error / info) ─────────────────────── */
+    function mostrarToast(msg, tipo = 'info') {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = `toast ${tipo}`;
+      t.textContent = msg;
+      c.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    /* ── CONTADOR DE CARACTERES ──────────────────────────────────── */
+    const msgArea   = document.getElementById('mensaje');
+    const charCount = document.getElementById('char-count');
+
+    // Actualiza el contador cada vez que el usuario escribe
+    msgArea.addEventListener('input', () => {
+      const len = msgArea.value.length;
+      charCount.textContent = `${len} / 500`;
+      // Cuando se acerca al límite, cambia a rojo
+      charCount.classList.toggle('limite', len >= 450);
+    });
+
+    /* ── HISTORIAL (LocalStorage) ────────────────────────────────── */
+    // Clave en la que guardamos el array de mensajes
+    const LS_KEY = 'sw_mensajes';
+
+    // Lee los mensajes guardados del localStorage
+    function obtenerMensajes() {
+      return JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    }
+
+    // Guarda un nuevo mensaje en el array de localStorage
+    function guardarMensaje(nombre, asunto) {
+      const mensajes = obtenerMensajes();
+      mensajes.unshift({
+        nombre,
+        asunto,
+        fecha: new Date().toLocaleString('es-MX')
+      });
+      // Máximo 5 mensajes en el historial
+      if (mensajes.length > 5) mensajes.pop();
+      localStorage.setItem(LS_KEY, JSON.stringify(mensajes));
+    }
+
+    // Renderiza el historial en la lista del DOM
+    function renderizarHistorial() {
+      const lista    = document.getElementById('historial-lista');
+      const mensajes = obtenerMensajes();
+
+      if (mensajes.length === 0) {
+        lista.innerHTML = '<p class="historial-vacío">Aún no has enviado mensajes.</p>';
+        return;
+      }
+
+      lista.innerHTML = mensajes.map(m => `
+        <li class="historial-item">
+          <span class="historial-ico">✉️</span>
+          <div class="historial-info">
+            <strong>${m.nombre} — ${m.asunto}</strong>
+            <span>${m.fecha}</span>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    // Llama al render cuando carga la página
+    renderizarHistorial();
+
+    // Botón limpiar historial
+    document.getElementById('btn-limpiar').addEventListener('click', () => {
+      localStorage.removeItem(LS_KEY);
+      renderizarHistorial();
+      mostrarToast('🗑 Historial limpiado', 'info');
+    });
+
+    /* ── ENVÍO DEL FORMULARIO ──────────────────────────────────────── */
+    document.getElementById('btn-enviar').addEventListener('click', () => {
+      const nombre  = document.getElementById('nombre').value.trim();
+      const correo  = document.getElementById('correo').value.trim();
+      const asunto  = document.getElementById('asunto').value;
+      const mensaje = document.getElementById('mensaje').value.trim();
+
+      // Validaciones — mostramos toasts en lugar de alert()
+      if (!nombre || !correo || !asunto || !mensaje) {
+        mostrarToast('⚠️ Completa todos los campos', 'error');
+        return;
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(correo)) {
+        mostrarToast('⚠️ Correo inválido', 'error');
+        return;
+      }
+
+      // Simulamos indicador de carga
+      const btn = document.getElementById('btn-enviar');
+      btn.textContent = '⏳ Enviando...';
+      btn.classList.add('cargando');
+
+      // Simulamos tiempo de red con setTimeout
+      setTimeout(() => {
+        // Guardamos en LocalStorage
+        guardarMensaje(nombre, asunto);
+        renderizarHistorial();
+
+        // Reset del formulario
+        document.getElementById('nombre').value  = '';
+        document.getElementById('correo').value  = '';
+        document.getElementById('asunto').value  = '';
+        document.getElementById('mensaje').value = '';
+        charCount.textContent = '0 / 500';
+
+        // Restaurar botón
+        btn.textContent = 'Enviar mensaje →';
+        btn.classList.remove('cargando');
+
+        // Toast de éxito
+        mostrarToast('✅ ¡Mensaje enviado correctamente!', 'ok');
+
+      }, 1200); // 1.2 s de "carga"
+    });
+
+    /* ── SCROLL REVEAL PARA INFO-ITEMS ── */
+    const observer = new IntersectionObserver((entradas) => {
+      entradas.forEach((e, i) => {
+        if (e.isIntersecting) {
+          // delay escalonado por orden en el DOM
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.info-item').forEach(el => observer.observe(el));
+
+    /* ── BOTÓN FLOTANTE ── */
+    const btnTop = document.getElementById('btn-top');
+    window.addEventListener('scroll', () => {
+      btnTop.classList.toggle('visible', window.scrollY > 200);
+    });
+    btnTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  </script>
+
+</body>
+</html>

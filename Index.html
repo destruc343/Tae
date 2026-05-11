@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeWalk GDL – Camina Seguro</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --negro: #0a0a0a;
+  --verde: #00e676;
+  --verde-oscuro: #00c853;
+  --gris: #f2f2f2;
+  --texto: #1a1a1a;
+  --blanco: #ffffff;
+}
+
+body {
+  background-color: var(--gris);
+  font-family: 'Syne', sans-serif;
+  margin: 0;
+  color: var(--texto);
+  overflow-x: hidden;
+}
+
+/* ── LOADER ── */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--negro);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s ease;
+}
+
+#loader.oculto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loader-logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--verde);
+  margin-bottom: 24px;
+  letter-spacing: 2px;
+}
+
+.loader-barra {
+  width: 200px;
+  height: 4px;
+  background: #222;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.loader-progreso {
+  height: 100%;
+  background: var(--verde);
+  border-radius: 99px;
+  animation: cargar 1.4s ease forwards;
+}
+
+@keyframes cargar {
+  from { width: 0; }
+  to   { width: 100%; }
+}
+
+/* ── NAV ── */
+nav {
+  background-color: rgba(0,0,0,0.95);
+  backdrop-filter: blur(10px);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  box-shadow: 0 2px 12px rgba(0,230,118,.2);
+}
+
+.nav-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+  color: var(--verde);
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+/* Links del nav para desktop */
+.nav-links {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-links a {
+  color: white;
+  padding: 6px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-links a:hover { background: rgba(0,230,118,.15); color: var(--verde); }
+.nav-links a.active { color: var(--verde); background: rgba(0,230,118,.1); }
+
+/* Menú hamburguesa */
+.hamburguesa {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+  background: none;
+  border: none;
+}
+
+.hamburguesa span {
+  display: block;
+  width: 24px;
+  height: 2px;
+  background: white;
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.hamburguesa.abierto span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburguesa.abierto span:nth-child(2) { opacity: 0; }
+.hamburguesa.abierto span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Menú móvil desplegable */
+.nav-movil {
+  display: none;
+  flex-direction: column;
+  background: rgba(0,0,0,0.98);
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding: 12px 20px 20px;
+  border-top: 1px solid #222;
+  animation: slideDown 0.25s ease;
+}
+
+.nav-movil.visible { display: flex; }
+
+.nav-movil a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 12px 0;
+  border-bottom: 1px solid #1a1a1a;
+  transition: color 0.2s;
+}
+
+.nav-movil a:hover, .nav-movil a.active { color: var(--verde); }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── HERO ── */
+.hero {
+  background-color: var(--negro);
+  color: var(--blanco);
+  padding: 90px 20px 80px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Orbes decorativos de fondo */
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -80px; left: -80px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,230,118,.15) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: orbe1 8s ease-in-out infinite alternate;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -100px; right: -80px;
+  width: 450px; height: 450px;
+  background: radial-gradient(circle, rgba(0,230,118,.1) 0%, transparent 70%);
+  border-radius: 50%;
+  animation: orbe2 10s ease-in-out infinite alternate;
+}
+
+@keyframes orbe1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(30px, 20px) scale(1.1); }
+}
+
+@keyframes orbe2 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(-20px, -30px) scale(1.15); }
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 700px;
+  margin: auto;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: var(--verde);
+  color: var(--negro);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 5px 16px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  /* Animación de entrada */
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s 0.2s ease forwards;
+}
+
+.hero h1 {
+  font-size: clamp(2.4rem, 6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s 0.4s ease forwards;
+}
+
+.hero h1 span { color: var(--verde); }
+
+.hero p {
+  font-size: 1.05rem;
+  color: #aaa;
+  max-width: 520px;
+  margin: 0 auto 36px;
+  line-height: 1.8;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.9rem;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s 0.6s ease forwards;
+}
+
+.hero-btns {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s 0.8s ease forwards;
+}
+
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-primary {
+  background-color: var(--verde);
+  color: var(--negro);
+  padding: 14px 32px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(0,230,118,.4);
+}
+
+.btn-primary:hover {
+  background: var(--verde-oscuro);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,230,118,.5);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--blanco);
+  padding: 14px 32px;
+  border: 2px solid #333;
+  border-radius: 8px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-outline:hover { border-color: var(--verde); color: var(--verde); }
+
+/* ── CLIMA WIDGET ── */
+.clima-widget {
+  background: var(--negro);
+  padding: 28px 20px;
+  border-bottom: 1px solid #111;
+}
+
+.clima-inner {
+  max-width: 900px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.clima-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.clima-dato {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid #1a1a1a;
+  border-radius: 10px;
+  padding: 10px 18px;
+}
+
+.clima-dato .ico { font-size: 1.4rem; }
+
+.clima-dato .val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--verde);
+}
+
+.clima-dato .etq {
+  font-size: 0.75rem;
+  color: #666;
+  font-family: 'Space Mono', monospace;
+}
+
+.clima-cargando {
+  color: #444;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  animation: parpadeo 1.2s infinite;
+}
+
+@keyframes parpadeo { 0%,100%{ opacity:1 } 50%{ opacity:0.3 } }
+
+/* ── SECCIÓN FEATURES ── */
+.features {
+  padding: 80px 20px;
+  background: var(--gris);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.section-header h2 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.section-header p {
+  color: #777;
+  font-size: 0.95rem;
+  font-family: 'Space Mono', monospace;
+}
+
+/* Grid de cards generado por JS */
+#features-grid {
+  max-width: 1100px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 24px;
+}
+
+/* Estilos de cada card — JS les agrega la clase .card */
+.card {
+  background: var(--blanco);
+  border-radius: 14px;
+  padding: 30px 24px;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  border-top: 4px solid var(--verde);
+  transition: transform 0.25s, box-shadow 0.25s;
+  /* Animación scroll reveal (JS agrega .visible) */
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.card.visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0,0,0,.12);
+}
+
+.card-icon { font-size: 2.5rem; margin-bottom: 16px; }
+.card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; }
+.card p { font-size: 0.88rem; color: #666; line-height: 1.6; font-family: 'Space Mono', monospace; }
+
+/* ── SOBRE EL PROYECTO ── */
+.sobre {
+  background: var(--negro);
+  color: var(--blanco);
+  padding: 80px 20px;
+}
+
+.sobre-inner {
+  max-width: 1000px;
+  margin: auto;
+  display: flex;
+  gap: 60px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.sobre-texto { flex: 1; min-width: 280px; }
+
+.sobre-texto h2 {
+  font-size: 1.9rem;
+  font-weight: 800;
+  margin-bottom: 18px;
+  /* scroll reveal */
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.sobre-texto h2.visible { opacity: 1; transform: translateX(0); }
+.sobre-texto h2 span { color: var(--verde); }
+
+.sobre-texto p {
+  color: #aaa;
+  line-height: 1.9;
+  margin-bottom: 14px;
+  font-size: 0.93rem;
+  font-family: 'Space Mono', monospace;
+}
+
+.sobre-stats {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+.stat { text-align: center; }
+
+.stat-num {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--verde);
+  font-family: 'Syne', sans-serif;
+}
+
+.stat-label { font-size: 0.78rem; color: #666; margin-top: 4px; font-family: 'Space Mono', monospace; }
+
+.sobre-img {
+  flex: 1;
+  min-width: 260px;
+  text-align: center;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.6s 0.2s ease, transform 0.6s 0.2s ease;
+}
+
+.sobre-img.visible { opacity: 1; transform: translateX(0); }
+
+.mapa-demo {
+  width: 100%;
+  max-width: 360px;
+  height: 240px;
+  background: linear-gradient(135deg, #0a1628 0%, #1a2a1a 100%);
+  border-radius: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 5.5rem;
+  box-shadow: 0 8px 40px rgba(0,230,118,.25);
+  border: 1px solid #1a3a1a;
+  position: relative;
+  overflow: hidden;
+}
+
+/* pulso animado detrás del emoji */
+.mapa-demo::before {
+  content: '';
+  position: absolute;
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,230,118,.3);
+  animation: pulse 2.5s ease infinite;
+}
+
+@keyframes pulse {
+  0%   { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+
+/* ── TOASTS ── */
+#toast-container {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--negro);
+  color: white;
+  border: 1px solid var(--verde);
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  animation: toastIn 0.35s ease, toastOut 0.35s 2.5s ease forwards;
+  white-space: nowrap;
+}
+
+@keyframes toastIn  { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:translateY(0) } }
+@keyframes toastOut { from { opacity:1 } to { opacity:0 } }
+
+/* ── BOTÓN FLOTANTE (scroll to top) ── */
+#btn-top {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 46px;
+  height: 46px;
+  background: var(--verde);
+  color: var(--negro);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 4px 18px rgba(0,230,118,.4);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btn-top.visible { opacity: 1; transform: scale(1); }
+#btn-top:hover   { background: var(--verde-oscuro); transform: scale(1.1); }
+
+/* ── FOOTER ── */
+footer {
+  background: #000;
+  color: #444;
+  text-align: center;
+  padding: 28px 20px;
+  font-size: 0.82rem;
+  font-family: 'Space Mono', monospace;
+  border-top: 1px solid #111;
+}
+
+footer span { color: var(--verde); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .nav-links  { display: none; }
+  .hamburguesa { display: flex; }
+  .sobre-inner { flex-direction: column; gap: 32px; }
+  .hero { padding: 60px 16px 50px; }
+}
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 2rem; }
+  .hero-btns { flex-direction: column; align-items: center; }
+  .clima-inner { gap: 12px; }
+}
+
+  </style>
+</head>
+<body>
+
+  <!-- ── LOADER ── -->
+
+  <div id="loader">
+    <div class="loader-logo">🛡️ SafeWalk GDL</div>
+    <div class="loader-barra">
+      <div class="loader-progreso"></div>
+    </div>
+  </div>
+
+  <!-- ── NAV ── -->
+
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">🛡️ SafeWalk GDL</a>
+
+  <!-- Links desktop -->
+  <div class="nav-links">
+    <a href="index.html" class="active">Inicio</a>
+    <a href="info.html">Información</a>
+    <a href="galeria.html">Galería</a>
+    <a href="contacto.html">Contacto</a>
+  </div>
+
+  <!-- Botón hamburguesa para móvil -->
+  <button class="hamburguesa" id="hambBtn" aria-label="Menú">
+    <span></span><span></span><span></span>
+  </button>
+</div>
+
+<!-- Menú desplegable móvil -->
+<div class="nav-movil" id="navMovil">
+  <a href="index.html" class="active">Inicio</a>
+  <a href="info.html">Información</a>
+  <a href="galeria.html">Galería</a>
+  <a href="contacto.html">Contacto</a>
+</div>
+
+  </nav>
+
+  <!-- ── HERO ── -->
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge">🏆 Reto STEAM Jalisco 2026</div>
+      <h1>Camina seguro por<br><span>Guadalajara</span></h1>
+      <p>App móvil que ayuda a peatones del AMG a reportar incidentes y encontrar rutas más seguras en tiempo real.</p>
+      <div class="hero-btns">
+        <a href="info.html" class="btn-primary">Ver más info</a>
+        <a href="contacto.html" class="btn-outline">Contáctanos</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── WIDGET CLIMA (API pública) ── -->
+
+  <div class="clima-widget">
+    <div class="clima-inner">
+      <span class="clima-label">🌆 Clima en Guadalajara ahora</span>
+      <div id="clima-contenido">
+        <span class="clima-cargando">Cargando clima...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FEATURES (generadas con JS) ── -->
+
+  <section class="features">
+    <div class="section-header">
+      <h2>¿Qué hace SafeWalk GDL?</h2>
+      <p>// tecnología al servicio de la seguridad peatonal en Jalisco</p>
+    </div>
+    <!-- JS genera las cards aquí -->
+    <div id="features-grid"></div>
+  </section>
+
+  <!-- ── SOBRE EL PROYECTO ── -->
+
+  <section class="sobre">
+    <div class="sobre-inner">
+      <div class="sobre-texto">
+        <h2 id="sobre-titulo">Sobre <span>este sitio</span></h2>
+        <p>Este sitio fue creado como parte de un proyecto de programación web para presentar SafeWalk GDL, desarrollada como participante del Reto STEAM Jalisco 2026.</p>
+        <p>El proyecto busca contribuir a la seguridad peatonal en el AMG mediante tecnología accesible y datos comunitarios.</p>
+        <div class="sobre-stats">
+          <div class="stat">
+            <div class="stat-num">+50</div>
+            <div class="stat-label">Colonias mapeadas</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">3</div>
+            <div class="stat-label">Municipios cubiertos</div>
+          </div>
+          <div class="stat">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Datos comunitarios</div>
+          </div>
+        </div>
+      </div>
+      <div class="sobre-img" id="sobre-img">
+        <div class="mapa-demo">🗺️</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 <span>SafeWalk GDL</span> – Proyecto escolar | Preparatoria No. 4 UdeG</p>
+  </footer>
+
+  <!-- Contenedor de toasts -->
+
+  <div id="toast-container"></div>
+
+  <!-- Botón flotante scroll to top -->
+
+<button id="btn-top" title="Volver arriba">↑</button>
+
+  <script>
+    /* ── 1. LOADER ─────────────────────────────────────────────────── */
+    // Oculta el loader cuando la página termina de cargar
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('oculto');
+      }, 1500); // 1.5 s mínimo para ver el loader
+    });
+
+    /* ── 2. MENÚ HAMBURGUESA ────────────────────────────────────────── */
+    const hambBtn  = document.getElementById('hambBtn');
+    const navMovil = document.getElementById('navMovil');
+
+    hambBtn.addEventListener('click', () => {
+      // Alterna la clase 'abierto' en el botón y 'visible' en el menú
+      hambBtn.classList.toggle('abierto');
+      navMovil.classList.toggle('visible');
+    });
+
+    /* ── 3. CARDS GENERADAS CON JAVASCRIPT ─────────────────────────── */
+    // Array de datos — aquí vive el contenido, no en el HTML
+    const features = [
+      { icon: '📍', titulo: 'Reportes en tiempo real',  desc: 'Los usuarios reportan incidentes peligrosos en su zona con un solo toque.' },
+      { icon: '🗺️', titulo: 'Rutas seguras',            desc: 'Algoritmo que sugiere rutas con menor índice de riesgo para llegar a tu destino.' },
+      { icon: '🔔', titulo: 'Alertas comunitarias',     desc: 'Notificaciones sobre zonas de riesgo reportadas cerca de ti en tiempo real.' },
+      { icon: '📊', titulo: 'Datos abiertos',           desc: 'Estadísticas de seguridad por colonia para ciudadanos y autoridades.' },
+      { icon: '🚶', titulo: 'Accesible para todos',     desc: 'Diseñada para cualquier persona, sin importar edad o nivel tecnológico.' },
+      { icon: '🏙️', titulo: 'Cobertura AMG',            desc: 'Cubre Guadalajara, Zapopan, Tlaquepaque y más municipios del área metropolitana.' },
+    ];
+
+    const grid = document.getElementById('features-grid');
+
+    // Por cada elemento del array creamos una card con JS
+    features.forEach((f, i) => {
+      const card = document.createElement('div');
+      card.className = 'card'; // clase CSS definida arriba
+      card.innerHTML = `
+        <div class="card-icon">${f.icon}</div>
+        <h3>${f.titulo}</h3>
+        <p>${f.desc}</p>
+      `;
+      // Delay escalonado para la animación de entrada
+      card.style.transitionDelay = `${i * 0.08}s`;
+      grid.appendChild(card);
+    });
+
+    /* ── 4. SCROLL REVEAL ───────────────────────────────────────────── */
+    // IntersectionObserver detecta cuando los elementos entran al viewport
+    const observer = new IntersectionObserver((entradas) => {
+      entradas.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible'); // activa la transición CSS
+          observer.unobserve(e.target); // solo anima una vez
+        }
+      });
+    }, { threshold: 0.15 });
+
+    // Observamos las cards y los elementos de "sobre"
+    document.querySelectorAll('.card, #sobre-titulo, #sobre-img').forEach(el => {
+      observer.observe(el);
+    });
+
+    /* ── 5. API PÚBLICA — CLIMA EN GUADALAJARA ──────────────────────── */
+    // Usamos Open-Meteo (https://open-meteo.com) — sin API key
+    // Coordenadas de Guadalajara: lat 20.6597, lon -103.3496
+    async function cargarClima() {
+      try {
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=20.6597&longitude=-103.3496&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code';
+        const res  = await fetch(url);
+        const data = await res.json();
+
+        // Extraemos los valores actuales
+        const temp     = Math.round(data.current.temperature_2m);
+        const humedad  = data.current.relative_humidity_2m;
+        const viento   = Math.round(data.current.wind_speed_10m);
+        const codigo   = data.current.weather_code;
+
+        // Mapeamos el código WMO a un emoji y descripción
+        const iconoClima = codigoAIcono(codigo);
+
+        // Construimos el HTML del widget
+        document.getElementById('clima-contenido').innerHTML = `
+          <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center;">
+            <div class="clima-dato">
+              <span class="ico">${iconoClima}</span>
+              <div><div class="val">${temp}°C</div><div class="etq">TEMPERATURA</div></div>
+            </div>
+            <div class="clima-dato">
+              <span class="ico">💧</span>
+              <div><div class="val">${humedad}%</div><div class="etq">HUMEDAD</div></div>
+            </div>
+            <div class="clima-dato">
+              <span class="ico">💨</span>
+              <div><div class="val">${viento} km/h</div><div class="etq">VIENTO</div></div>
+            </div>
+          </div>
+        `;
+
+        mostrarToast(`🌤 Clima GDL cargado: ${temp}°C`);
+
+      } catch (err) {
+        // Si falla la API, mostramos un mensaje amigable
+        document.getElementById('clima-contenido').innerHTML =
+          '<span style="color:#444; font-family:monospace; font-size:.8rem;">No se pudo cargar el clima</span>';
+      }
+    }
+
+    // Convierte código WMO a emoji descriptivo
+    function codigoAIcono(code) {
+      if (code === 0)            return '☀️';
+      if (code <= 2)             return '🌤️';
+      if (code === 3)            return '☁️';
+      if (code <= 49)            return '🌫️'; // niebla
+      if (code <= 59)            return '🌦️'; // llovizna
+      if (code <= 69)            return '🌧️'; // lluvia
+      if (code <= 79)            return '🌨️'; // nieve
+      if (code <= 82)            return '🌧️'; // chubascos
+      return '⛈️';
+    }
+
+    cargarClima(); // llamada inicial
+
+    /* ── 6. TOASTS ──────────────────────────────────────────────────── */
+    // Función reutilizable para mostrar mensajes visuales
+    function mostrarToast(msg) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = msg;
+      container.appendChild(toast);
+      // Elimina el elemento del DOM después de que termina la animación
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    /* ── 7. BOTÓN FLOTANTE (scroll to top) ──────────────────────────── */
+    const btnTop = document.getElementById('btn-top');
+
+    // Muestra el botón solo cuando el usuario ha bajado bastante
+    window.addEventListener('scroll', () => {
+      btnTop.classList.toggle('visible', window.scrollY > 300);
+    });
+
+    // Scroll suave hacia arriba al hacer clic
+    btnTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* ── 8. LOCALSTORAGE — guardamos visitas ─────────────────────────── */
+    // Cada vez que entran al índice, incrementamos el contador de visitas
+    const visitas = parseInt(localStorage.getItem('sw_visitas') || '0') + 1;
+    localStorage.setItem('sw_visitas', visitas);
+
+    // A partir de la 2ª visita mostramos un toast de bienvenida
+    if (visitas > 1) {
+      setTimeout(() => mostrarToast(`👋 ¡Bienvenido de vuelta! Visita #${visitas}`), 2000);
+    }
+  </script>
+
+</body>
+</html>
